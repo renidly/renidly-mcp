@@ -4,12 +4,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node](https://img.shields.io/node/v/renidly-mcp.svg)](https://nodejs.org/)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for the [Renidly](https://renidly.com) B2B professional data APIs. It lets AI assistants and coding agents such as Claude, Claude Code, Cursor, VS Code Copilot, Windsurf and Gemini CLI look up people, companies, universities, skills and job changes, find and verify work emails, and resolve phone numbers, using your own Renidly API key.
+A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for the [Renidly](https://renidly.com) B2B professional data APIs. It lets AI assistants and coding agents such as Claude, ChatGPT, Cursor, VS Code Copilot, Gemini CLI and Codex look up people, companies, universities, skills and job changes, find and verify work emails, and resolve phone numbers.
 
 There are two ways to use it:
 
-- **Hosted:** connect your AI tool to `https://mcp.renidly.com/mcp`. Nothing to install or run.
-- **Local:** run it on your machine with `npx -y renidly-mcp`. Needs Node.js 18 or newer.
+- **Hosted:** connect your AI tool to `https://mcp.renidly.com/mcp` and sign in with your Renidly account, or send an API key. Nothing to install or run.
+- **Local:** run it on your machine with `npx -y renidly-mcp` and an API key. Needs Node.js 18 or newer.
 
 Both expose the same tools and bill the same way.
 
@@ -26,9 +26,9 @@ Ask your assistant, in plain language, to:
 - Get the freshest live snapshot of a person or company when the clean dataset isn't recent enough.
 - Check the credit balance at any time, for free.
 
-## Get an API key
+## Get an account
 
-[Sign up at renidly.com](https://renidly.com/signup) to get an API key and 100 free credits, no credit card required. Keys start with `rnd-`. You can create and rotate keys for your organization later; see [API keys](https://renidly.com/docs/api-keys).
+[Sign up at renidly.com](https://renidly.com/signup) to get 100 free credits, no credit card required. Signing in from your AI tool only needs this account. If you connect with an API key instead, or run the server locally, create a key in the dashboard; keys start with `rnd-`. See [API keys](https://renidly.com/docs/api-keys).
 
 ## Connect to the hosted server
 
@@ -36,65 +36,114 @@ Ask your assistant, in plain language, to:
 |---|---|
 | URL | `https://mcp.renidly.com/mcp` |
 | Transport | Streamable HTTP |
-| Auth header | `X-renidly-apikey: rnd-...` |
+| Auth | Sign in with Renidly (OAuth), or an API key in the `X-renidly-apikey` header |
 
-Clients that can only send a token instead of a custom header can use `Authorization: Bearer rnd-...` or put the key in their token field. The server accepts the key either way.
+### Sign in with Renidly (recommended)
+
+1. Add the URL above to your AI tool. Don't add any header.
+2. Your browser opens renidly.com. Sign in, choose the organization the tool may use, and click **Connect**.
+3. You're sent back to your AI tool, and the Renidly tools are ready.
+
+Good to know:
+
+- You need to be an owner, admin or developer of the organization. Every call is billed to the organization you chose.
+- The AI tool never sees an API key. It gets a short-lived, encrypted token that only works with this server.
+- Each connection appears in your dashboard under **Connections**, with its own usage and logs. Delete it there to cut the tool off; it stops working within minutes.
+
+### Or use an API key
+
+Send your key in the `X-renidly-apikey` header. Clients that can only send a token can use `Authorization: Bearer rnd-...` or put the key in their token field; the server accepts the key either way. Prefer an environment variable over pasting the key into a file you commit.
+
+### Quick reference
+
+| AI tool | Where to add `https://mcp.renidly.com/mcp` | Sign-in | API key | Official docs |
+|---|---|---|---|---|
+| Claude (web, Desktop) | Customize → Connectors → Add custom connector | Yes | Yes | [Custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) |
+| ChatGPT | Plugins → + → Add custom MCP server | Yes | No | [Custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) |
+| Claude Code | `claude mcp add` | Yes | Yes | [Claude Code MCP](https://code.claude.com/docs/en/mcp) |
+| Cursor | `~/.cursor/mcp.json` | Yes | Yes | [Cursor MCP](https://docs.grok.com/build/agents-window/mcp) |
+| VS Code (Copilot) | `.mcp.json` or `~/.copilot/mcp-config.json` | Yes | Yes | [VS Code MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) |
+| Windsurf / Devin Local | `~/.config/devin/mcp_config.json` | Yes | Yes | [Devin Local customizations](https://docs.devin.ai/desktop/devin-local/customizations) |
+| Gemini CLI | `gemini mcp add` | Yes | Yes | [Gemini CLI MCP servers](https://geminicli.com/docs/tools/mcp-server/) |
+| Codex CLI | `codex mcp add` | Yes | Yes | [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) |
+| Zed | `settings.json` → `context_servers` | Yes | Yes | [Zed MCP](https://zed.dev/docs/ai/mcp) |
+| JetBrains (Junie) | `~/.junie/mcp/mcp.json` | Yes | Yes | [Junie MCP](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html) |
+| Cline | MCP Servers → Remote Servers | — | Yes | [Cline MCP](https://docs.cline.bot/mcp/mcp-overview) |
+| Goose | `goose configure` → Remote Extension | Yes | — | [Goose extensions](https://goose-docs.ai/docs/getting-started/using-extensions/) |
+| Mistral Le Chat | Connectors → Add Connector → Custom MCP Connector | Yes | No | [Mistral MCP connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors) |
+| Perplexity | Plugins → Add custom → Add MCP connector | Yes | No | [Perplexity custom connectors](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) |
+| Microsoft Copilot Studio | Agent → Tools → Add a tool → Model Context Protocol | Yes | Yes | [Copilot Studio MCP](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent) |
+| Claude API | `mcp_servers` in the request | — | Yes | [Claude MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector) |
+| OpenAI API (Responses) | `tools` entry of type `mcp` | — | Yes | [OpenAI remote MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) |
+
+Menus change often; if a step below doesn't match what you see, the tool's official docs in the table are the source of truth.
 
 ### Claude (web and Claude Desktop)
 
 Custom connectors are available on all Claude plans; Free plans are limited to one.
 
 1. Go to **Customize → Connectors**, click **+ Add**, then **Add custom connector**.
-2. Name it `Renidly` and enter the URL `https://mcp.renidly.com/mcp`, then **Continue**.
-3. Under **Authentication**, choose **No sign in**.
-4. Under **Request headers**, add the header `X-renidly-apikey` with your API key as the value.
-5. Click **Add**.
+2. Name it `Renidly`, enter the URL `https://mcp.renidly.com/mcp`, and click **Continue**.
+3. Keep sign-in on. If asked how Claude should register, choose **Register automatically**.
+4. Click **Add**, then sign in to Renidly in the window that opens.
 
-On Team and Enterprise plans, an Owner adds the connector under **Organization settings → Connectors**. Details: [Get started with custom connectors](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp).
+To use an API key instead, choose **No sign in** and add the request header `X-renidly-apikey` with your key. Turn the connector on in a chat from **+ → Connectors**. On Team and Enterprise plans, an Owner adds it under **Organization settings → Connectors**. Details: [Get started with custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+### ChatGPT
+
+Available on Business and Enterprise/Edu plans; Pro supports servers like this one that only read data. On Business, only admins and owners can add it.
+
+1. Open **Plugins** (chatgpt.com/plugins), click **+**, then **Add custom MCP server**.
+2. Name it `Renidly` and enter `https://mcp.renidly.com/mcp` as the connection URL.
+3. Choose OAuth for authentication, confirm the warning, and click **Create as a plugin**.
+4. ChatGPT asks you to sign in to Renidly the first time it uses a Renidly tool.
+
+ChatGPT can't send an API key, so use sign-in. Details: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 ### Claude Code
+
+```sh
+claude mcp add --transport http renidly https://mcp.renidly.com/mcp
+```
+
+Then run `/mcp` inside Claude Code, select `renidly` and sign in. Add `--scope user` to make it available in every project.
+
+With an API key instead:
 
 ```sh
 claude mcp add --transport http renidly https://mcp.renidly.com/mcp \
   --header "X-renidly-apikey: rnd-..."
 ```
 
-Add `--scope user` to make it available in every project. Run `/mcp` inside Claude Code to check the connection.
+Details: [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp).
 
 ### Cursor
 
-Add to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project. Cursor fills `${env:...}` from your environment, so the key stays out of the file:
+Add to `~/.cursor/mcp.json` for all projects, or `.cursor/mcp.json` for one project, then sign in when Cursor asks:
 
 ```json
 {
   "mcpServers": {
-    "renidly": {
-      "url": "https://mcp.renidly.com/mcp",
-      "headers": { "X-renidly-apikey": "${env:RENIDLY_API_KEY}" }
-    }
+    "renidly": { "url": "https://mcp.renidly.com/mcp" }
   }
 }
 ```
 
-Details: [Cursor MCP docs](https://cursor.com/docs/context/mcp).
+With an API key instead, add `"headers": { "X-renidly-apikey": "${env:RENIDLY_API_KEY}" }`; Cursor fills `${env:...}` from your environment. Details: [Cursor MCP docs](https://docs.grok.com/build/agents-window/mcp).
 
 ### VS Code (GitHub Copilot)
 
-Add to `~/.copilot/mcp-config.json` for your user, or `.mcp.json` at the workspace root to share it with your team. Header values can reference environment variables with `${NAME}`:
+Add to `.mcp.json` at the workspace root to share it with your team, or `~/.copilot/mcp-config.json` for your user:
 
 ```json
 {
   "mcpServers": {
-    "renidly": {
-      "type": "http",
-      "url": "https://mcp.renidly.com/mcp",
-      "headers": { "X-renidly-apikey": "${RENIDLY_API_KEY}" }
-    }
+    "renidly": { "type": "http", "url": "https://mcp.renidly.com/mcp" }
   }
 }
 ```
 
-Details: [VS Code MCP configuration reference](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration).
+A browser window opens to sign in the first time VS Code connects; you can also use **Authenticate** in the server's actions. With an API key instead, add `"headers": { "X-renidly-apikey": "${RENIDLY_API_KEY}" }`. Details: [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
 
 ### Windsurf / Devin Local
 
@@ -103,37 +152,98 @@ Add to `~/.config/devin/mcp_config.json`, or `.devin/mcp_config.json` in a proje
 ```json
 {
   "mcpServers": {
-    "renidly": {
-      "url": "https://mcp.renidly.com/mcp",
-      "transport": "http",
-      "headers": { "X-renidly-apikey": "rnd-..." }
-    }
+    "renidly": { "url": "https://mcp.renidly.com/mcp", "transport": "http" }
   }
 }
 ```
 
-Use `.devin/mcp_config.local.json` instead of the committed project file if you put the key inline. Details: [Devin Local MCP docs](https://docs.devin.ai/desktop/cascade/mcp).
+You're asked to sign in the first time the server is used; if it shows **Needs authentication**, click **Authenticate**. With an API key instead, add `"headers": { "X-renidly-apikey": "rnd-..." }`, and keep the key in `.devin/mcp_config.local.json` rather than the committed project file. Details: [Devin Local customizations](https://docs.devin.ai/desktop/devin-local/customizations).
 
 ### Gemini CLI
 
 ```sh
-gemini mcp add --transport http --header "X-renidly-apikey: rnd-..." renidly https://mcp.renidly.com/mcp
+gemini mcp add --transport http renidly https://mcp.renidly.com/mcp
 ```
 
-Or in `settings.json`, using `httpUrl` for Streamable HTTP:
+Then run `/mcp auth renidly` to sign in. In `settings.json`, use `httpUrl` (not `url`) for this server. With an API key instead, add `--header "X-renidly-apikey: rnd-..."`. Details: [MCP servers with Gemini CLI](https://geminicli.com/docs/tools/mcp-server/).
+
+### Codex CLI
+
+```sh
+codex mcp add renidly --url https://mcp.renidly.com/mcp
+codex mcp login renidly
+```
+
+Or in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.renidly]
+url = "https://mcp.renidly.com/mcp"
+```
+
+With an API key instead, add `env_http_headers = { "X-renidly-apikey" = "RENIDLY_API_KEY" }` to read the key from that environment variable. Details: [Codex MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
+
+### Zed
+
+In `settings.json`, or from **Settings → AI → MCP Servers → Add Server**:
+
+```json
+{
+  "context_servers": {
+    "renidly": { "url": "https://mcp.renidly.com/mcp" }
+  }
+}
+```
+
+Zed prompts you to sign in when the server has no `Authorization` header. With an API key instead, add `"headers": { "Authorization": "Bearer rnd-..." }`. Details: [Model Context Protocol in Zed](https://zed.dev/docs/ai/mcp).
+
+### JetBrains (Junie)
+
+Add to `~/.junie/mcp/mcp.json`, or `.junie/mcp/mcp.json` in a project:
+
+```json
+{
+  "mcpServers": {
+    "renidly": { "url": "https://mcp.renidly.com/mcp" }
+  }
+}
+```
+
+When Junie shows **Authorization required**, run `/mcp authorize renidly` to sign in. With an API key instead, add `"headers": { "X-renidly-apikey": "rnd-..." }`. Details: [Junie MCP configuration](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html). AI Assistant users add servers under **Settings → Tools → AI Assistant → Model Context Protocol (MCP)**; see [AI Assistant MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html).
+
+### Cline
+
+Open **MCP Servers → Remote Servers**, enter the name `renidly` and the URL, choose **Streamable HTTP**, and click **Add Server**. Then add your API key in `cline_mcp_settings.json` (**Configure MCP Servers**):
 
 ```json
 {
   "mcpServers": {
     "renidly": {
-      "httpUrl": "https://mcp.renidly.com/mcp",
+      "type": "streamableHttp",
+      "url": "https://mcp.renidly.com/mcp",
       "headers": { "X-renidly-apikey": "rnd-..." }
     }
   }
 }
 ```
 
-Details: [Gemini CLI MCP docs](https://geminicli.com/docs/tools/mcp-server/).
+Keep `"type": "streamableHttp"`; without it Cline uses the legacy SSE transport. Details: [Cline MCP](https://docs.cline.bot/mcp/mcp-overview).
+
+### Goose
+
+Run `goose configure`, choose **Add Extension → Remote Extension (Streamable HTTP)**, and enter `https://mcp.renidly.com/mcp`. In Goose Desktop, use **Extensions → Add custom extension**. Goose registers itself and asks you to sign in to Renidly when the extension connects. Details: [Using extensions](https://goose-docs.ai/docs/getting-started/using-extensions/).
+
+### Mistral Le Chat
+
+Go to **Connectors → + Add Connector → Custom MCP Connector**, name it `renidly` (no spaces), enter `https://mcp.renidly.com/mcp` as the server URL, and click **Connect**, then sign in to Renidly. Adding connectors needs an admin; on Free, Pro and Student plans you are the admin of your own account. Details: [MCP connectors](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors).
+
+### Perplexity
+
+Open **Plugins → Add custom → Add MCP connector → Remote**. Name it `Renidly`, enter `https://mcp.renidly.com/mcp`, and under **Advanced** choose OAuth and Streamable HTTP. Confirm, click **Add**, then click the connector card to sign in. In an organization, an admin must first allow members to add custom connectors. Details: [Adding custom remote connectors](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors).
+
+### Microsoft Copilot Studio
+
+In your agent, go to **Tools → Add a tool → New tool → Model Context Protocol**, and enter a name, a description and the server URL. Choose **OAuth 2.0 → Dynamic discovery**, click **Create**, then **Create a new connection** to sign in, and **Add to agent**. With an API key instead, choose **API key**, type **Header**, header name `X-renidly-apikey`. Details: [Connect your agent to an existing MCP server](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent).
 
 ### Claude API
 
@@ -176,10 +286,6 @@ Add Renidly as a remote MCP tool and pass your key in `authorization`:
 ```
 
 OpenAI does not store the `authorization` value, so send it with every request. Details: [OpenAI remote MCP guide](https://developers.openai.com/api/docs/guides/tools-connectors-mcp).
-
-### ChatGPT
-
-Not supported yet. ChatGPT only connects to servers that offer an OAuth sign-in and cannot send an API key. Sign-in with your Renidly account is planned.
 
 ## Run it locally instead
 
@@ -263,7 +369,7 @@ Costs are in credits and reflect the price list at the time of writing. The curr
 
 ## Credits and billing
 
-Billing is identical to calling the REST API directly. Each successful call is charged to the organization that owns the API key, at the standard per-route cost. Failed requests, validation errors, rate-limit rejections and cache hits are not charged. See [Pricing](https://renidly.com/pricing) and [Account & credits](https://renidly.com/docs/account-credits).
+Billing is identical to calling the REST API directly. Each successful call is charged to the organization you chose when signing in, or that owns the API key, at the standard per-route cost. Failed requests, validation errors, rate-limit rejections and cache hits are not charged. See [Pricing](https://renidly.com/pricing) and [Account & credits](https://renidly.com/docs/account-credits).
 
 To keep agents from spending more than intended:
 
@@ -277,7 +383,8 @@ API errors such as insufficient credits, rate limits or validation failures are 
 
 ## Security
 
-- **Hosted:** your key travels over HTTPS to `mcp.renidly.com`, which uses it to call the Renidly API on your behalf. Each request gets its own server instance; keys are not stored, and request headers are not logged.
+- **Hosted, signed in:** your AI tool never receives an API key. It holds an encrypted access token that expires after five minutes and is renewed in the background; deleting the connection in your dashboard stops it within minutes.
+- **Hosted, API key:** your key travels over HTTPS to `mcp.renidly.com`, which uses it to call the Renidly API on your behalf. Each request gets its own server instance; keys are not stored, and request headers are not logged.
 - **Local:** the key is read from `RENIDLY_API_KEY` and sent only to `https://renidly.com`. The server opens no network port; it talks to your MCP client over stdin and stdout.
 - No telemetry is collected in either mode.
 - Prefer environment variables over pasting the key into config files you commit. If a key is exposed, rotate it; see [API keys](https://renidly.com/docs/api-keys).

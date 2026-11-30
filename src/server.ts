@@ -3,6 +3,10 @@ import type { Renidly } from "renidly";
 import { z } from "zod";
 import { reply } from "./reply.js";
 
+export const VERSION = "0.1.0";
+// Request logs show this instead of the SDK default, so MCP traffic is easy to tell apart.
+export const clientOptions = { defaultHeaders: { "User-Agent": `renidly-mcp/${VERSION}` } };
+
 const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, work emails, phones).
 Every successful call costs credits from the user's balance; the cost is stated in each tool description and the
 exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is
@@ -20,10 +24,18 @@ const str = (d: string) => z.string().optional().describe(d);
 const num = (d: string) => z.number().optional().describe(d);
 const bool = (d: string) => z.boolean().optional().describe(d);
 
+// Every tool only reads from the Renidly API; directories require these hints set explicitly.
+const annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
+const titleOf = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " ");
+
 export function createServer(client: Renidly): McpServer {
-  const server = new McpServer({ name: "renidly", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "renidly", version: VERSION }, { instructions: INSTRUCTIONS });
   const tool = (name: string, description: string, shape: z.ZodRawShape, call: (a: never) => Promise<unknown>) =>
-    server.registerTool(name, { description, inputSchema: shape }, (args) => reply(() => call(args as never)));
+    server.registerTool(
+      name,
+      { title: titleOf(name), description, inputSchema: shape, annotations },
+      (args) => reply(() => call(args as never)),
+    );
 
   // ---------- Account ----------
   tool(

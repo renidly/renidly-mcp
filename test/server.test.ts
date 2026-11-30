@@ -26,6 +26,10 @@ describe("renidly-mcp", () => {
     const { tools } = await c.listTools();
     expect(tools.map((t) => t.name)).toContain("live_enrich_people_bulk");
     expect(tools.find((t) => t.name === "get_credits")?.description).toMatch(/FREE/);
+    expect(tools.find((t) => t.name === "get_company")?.title).toBe("Get company");
+    for (const t of tools) {
+      expect(t.annotations, t.name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+    }
   });
 
   it("returns record JSON plus credits footer", async () => {

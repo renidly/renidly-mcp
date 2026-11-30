@@ -1,6 +1,6 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { Renidly } from "renidly";
-import { createServer } from "./server.js";
+import { clientOptions, createServer } from "./server.js";
 
 const apiKey = process.env.RENIDLY_API_KEY;
 if (!apiKey) {
@@ -8,4 +8,4 @@ if (!apiKey) {
   process.exit(1);
 }
 
-await createServer(new Renidly(apiKey)).connect(new StdioServerTransport());
+await createServer(new Renidly(apiKey, clientOptions)).connect(new StdioServerTransport());

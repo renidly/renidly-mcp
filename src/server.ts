@@ -3,7 +3,7 @@ import type { Renidly } from "renidly";
 import { z } from "zod";
 import { reply } from "./reply.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 // Request logs show this instead of the SDK default, so MCP traffic is easy to tell apart.
 export const clientOptions = { defaultHeaders: { "User-Agent": `renidly-mcp/${VERSION}` } };
 

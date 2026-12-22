@@ -3,11 +3,11 @@ import type { Renidly } from "renidly";
 import { z } from "zod";
 import { reply } from "./reply.js";
 
-export const VERSION = "0.2.0";
+export const VERSION = "0.3.0";
 // Request logs show this instead of the SDK default, so MCP traffic is easy to tell apart.
 export const clientOptions = { defaultHeaders: { "User-Agent": `renidly-mcp/${VERSION}` } };
 
-const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, work emails, phones).
+const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, workforce, work emails, phones).
 Every successful call costs credits from the user's balance; the cost is stated in each tool description and the
 exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is
 free; call it whenever you want to know the balance before an expensive or bulk call.
@@ -212,6 +212,78 @@ export function createServer(client: Renidly): McpServer {
       limit,
     },
     (a: Record<string, unknown>) => client.data.jobChanges.search(a),
+  );
+
+  // ---------- Data API: workforce ----------
+  const org = { id: str("org_… id (preferred, never changes)"), slug: str("Public company slug") };
+  const series = {
+    by: z.enum(["total", "department", "seniority", "country"]).optional().describe("Split: total (default), department, seniority or country"),
+    keys: str("Comma-separated departments, levels or country codes to return (with by=department/seniority/country)"),
+    from: str("First month YYYY-MM (2010+). Default: 24 months ending at `to`"),
+    to: str("Last month YYYY-MM. Default: current month"),
+  };
+  tool(
+    "get_company_workforce",
+    "1 credit (billed even if no data). An organization's workforce metrics by id (org_…) or slug: staff, coverage, " +
+      "12-month growth, hires, departures, attrition, layoff_ratio (1 = normal, 2 = leaving twice as fast), exec departures, " +
+      "retention, promotions, rehires, talent movement, tenure, education and AI talent. 12-month metrics cover period_12m, " +
+      "which ends 4 months before data_month.",
+    org,
+    (a: { id?: string; slug?: string }) => client.data.workforce.metrics(a),
+  );
+  tool(
+    "get_company_headcount",
+    "1 credit (billed even if no data). Monthly headcount, hires and departures for one organization since 2010, " +
+      "in total or split by department, seniority or country. The 4 newest months are preliminary (still filling in).",
+    { ...org, ...series },
+    (a: { id?: string; slug?: string }) => client.data.workforce.headcount(a),
+  );
+  tool(
+    "get_company_talent_flows",
+    "1 credit. Organizations an organization's people left for (direction=out) or came from (direction=in), most people first.",
+    {
+      ...org,
+      direction: z.enum(["out", "in"]).optional().describe("out (default): where people went. in: where they came from"),
+      from_year: num("First year counted (2010+). Default: 2 years before to_year"),
+      to_year: num("Last year counted. Default: current year"),
+      department: str("Only people whose last role was in this department, e.g. engineering"),
+      seniority: str("Only people whose last role was at this level, e.g. director"),
+      limit,
+    },
+    (a: { id?: string; slug?: string }) => client.data.workforce.talentFlows(a),
+  );
+  tool(
+    "get_workforce_index",
+    "1 credit (billed even if no data). Market-wide monthly headcount, hires and departures for the world, one HQ country " +
+      "or one industry; same shape as get_company_headcount, use it as a benchmark. Give at most one of country, industry, list.",
+    {
+      country: str("ISO 2-letter HQ country code, e.g. US"),
+      industry: str("Exact industry name (get valid names with list=industries)"),
+      list: z.enum(["countries", "industries"]).optional().describe("Return the valid country codes or industry names instead"),
+      ...series,
+    },
+    (a: Record<string, unknown>) => client.data.workforce.indexes(a),
+  );
+  tool(
+    "get_workforce_rankings",
+    "1 credit (billed even if no data). Monthly leaderboard of organizations with 200+ employees, worldwide or in one HQ country: " +
+      "growing / shrinking (value = 12-month growth %), layoffs, magnets, hirers.",
+    {
+      board: z.enum(["growing", "shrinking", "layoffs", "magnets", "hirers"]).describe("The leaderboard"),
+      country: str("ISO 2-letter HQ country code; omit for worldwide"),
+      limit,
+    },
+    ({ board, ...p }: { board: string; country?: string; limit?: number }) => client.data.workforce.rankings(board, p),
+  );
+  tool(
+    "list_workforce_companies",
+    "1 credit per page. Organizations we have workforce data for (id, name, slug), page by page.",
+    {
+      min_staff: z.number().int().min(10).optional().describe("Min current employees in our data (default 50)"),
+      page,
+      limit: z.number().int().min(1).max(1000).optional().describe("Organizations per page (1-1000, default 100)"),
+    },
+    (a: { min_staff?: number; page?: number; limit?: number }) => client.data.workforce.companies({ limit: 100, ...a }),
   );
 
   // ---------- Email API ----------

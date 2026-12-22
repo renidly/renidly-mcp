@@ -52,6 +52,21 @@ describe("renidly-mcp", () => {
     expect((r.content as { text: string }[])[0].text).toMatch(/Insufficient credits/);
   });
 
+  it("workforce tools call the workforce routes", async () => {
+    const urls: string[] = [];
+    const c = await connect(async (url) => {
+      urls.push(String(url));
+      return envelope({ total: 1, companies: [{ id: "org_a" }] });
+    });
+    await c.callTool({ name: "get_company_headcount", arguments: { slug: "stripe", by: "department", from: "2024-01" } });
+    await c.callTool({ name: "get_workforce_rankings", arguments: { board: "layoffs", country: "US" } });
+    const r = await c.callTool({ name: "list_workforce_companies", arguments: { min_staff: 200 } });
+    expect(urls[0]).toContain("/api/data/v1/companies/headcount?slug=stripe&by=department&from=2024-01");
+    expect(urls[1]).toContain("/api/data/v1/workforce/rankings?country=US&board=layoffs");
+    expect(urls[2]).toContain("/api/data/v1/workforce/companies?limit=100&min_staff=200");
+    expect((r.content as { text: string }[])[0].text).toContain('"id": "org_a"');
+  });
+
   it("truncates oversized bulk responses", async () => {
     const c = await connect(async () => envelope({ profiles: [{ blob: "x".repeat(MAX_CHARS) }] }, { consumed: "1", balance: "9" }));
     const r = await c.callTool({ name: "live_enrich_people_bulk", arguments: { entityIds: ["e1"] } });

@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node](https://img.shields.io/node/v/renidly-mcp.svg)](https://nodejs.org/)
 
-A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for the [Renidly](https://renidly.com) B2B professional data APIs. It lets AI assistants and coding agents such as Claude, ChatGPT, Cursor, VS Code Copilot, Gemini CLI and Codex look up people, companies, universities, skills and job changes, find and verify work emails, and resolve phone numbers.
+A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server for the [Renidly](https://renidly.com) B2B professional data APIs. It lets AI assistants and coding agents such as Claude, ChatGPT, Cursor, VS Code Copilot, Gemini CLI and Codex look up people, companies, universities, skills, job changes and workforce trends, find and verify work emails, and resolve phone numbers.
 
 There are two ways to use it:
 
@@ -21,6 +21,7 @@ Ask your assistant, in plain language, to:
 - Search people by title, company, location, skills, seniority, tenure, education or recent job change.
 - Pull a company record and list its current or former employees.
 - Find who recently joined or left a set of companies.
+- Follow how a company grows, hires and loses people: monthly headcount by department, level or country, attrition, a layoff signal, where its people go and come from, and benchmarks against its industry or country.
 - Find a person's work email from name and domain, or from a profile URL, and verify deliverability.
 - Resolve the person and company behind a business email or a phone number.
 - Get the freshest live snapshot of a person or company when the clean dataset isn't recent enough.

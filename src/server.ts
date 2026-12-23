@@ -3,13 +3,13 @@ import type { Renidly } from "renidly";
 import { z } from "zod";
 import { reply } from "./reply.js";
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.3.1";
 // Request logs show this instead of the SDK default, so MCP traffic is easy to tell apart.
 export const clientOptions = { defaultHeaders: { "User-Agent": `renidly-mcp/${VERSION}` } };
 
 const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, workforce, work emails, phones).
-Every successful call costs credits from the user's balance; the cost is stated in each tool description and the
-exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is
+Every call that runs a lookup costs credits from the user's balance, found or not (failed calls are free); the cost
+is stated in each tool description and the exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is
 free; call it whenever you want to know the balance before an expensive or bulk call.
 Prefer the Data API tools (get_*, search_*) — they are cheapest and return clean records with stable prsn_/org_ ids.
 Use live_* tools only when the user needs the freshest snapshot. Bulk live tools return one large payload per id:
@@ -348,7 +348,7 @@ export function createServer(client: Renidly): McpServer {
   // ---------- Live API (freshest snapshot; use sparingly) ----------
   tool(
     "live_enrich_person",
-    "1 credit. Freshest full live profile of one person by entityId or handle. Large payload; prefer get_person unless freshness matters.",
+    "2 credits. Freshest full live profile of one person by entityId or handle. Large payload; prefer get_person unless freshness matters.",
     { entityId: str("Stable live entityId"), handle: str("Public profile handle") },
     (a: { entityId?: string; handle?: string }) => client.live.people.enrich(a),
   );
@@ -373,7 +373,7 @@ export function createServer(client: Renidly): McpServer {
   );
   tool(
     "live_search_people",
-    "1 credit per page. Live discovery search for professionals by keyword and filters; offset-paginated (start 0-999, count max 50).",
+    "2 credits per page. Live discovery search for professionals by keyword and filters; offset-paginated (start 0-999, count max 50).",
     {
       keyword: str("Free-text keyword"),
       firstName: str("First name"),
@@ -393,7 +393,7 @@ export function createServer(client: Renidly): McpServer {
   );
   tool(
     "live_search_companies",
-    "1 credit per page. Live discovery search for companies by keyword and filters; offset-paginated.",
+    "2 credits per page. Live discovery search for companies by keyword and filters; offset-paginated.",
     {
       keyword: str("Free-text keyword"),
       headcountRange: str("Headcount range code"),

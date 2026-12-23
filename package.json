@@ -1,6 +1,6 @@
 {
   "name": "renidly-mcp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "MCP server for the Renidly B2B professional data APIs (people, companies, emails, phones). Run with npx.",
   "type": "module",
   "bin": {

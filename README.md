@@ -360,11 +360,11 @@ For Claude Desktop, open Settings → Developer → Edit Config and paste this i
 
 | Tool | Cost | Description |
 |---|---|---|
-| `live_enrich_person` | 1 | Freshest full profile of one person by entity id or handle. |
+| `live_enrich_person` | 2 | Freshest full profile of one person by entity id or handle. |
 | `live_enrich_people_bulk` | 1 per id | Up to 100 full profiles in a single call, returned immediately. |
 | `live_get_company` | 2 | Freshest full profile of one company by numeric id or slug. |
-| `live_search_people` | 1 per page | Live discovery search for people by keyword and filters. |
-| `live_search_companies` | 1 per page | Live discovery search for companies by keyword and filters. |
+| `live_search_people` | 2 per page | Live discovery search for people by keyword and filters. |
+| `live_search_companies` | 2 per page | Live discovery search for companies by keyword and filters. |
 
 Costs are in credits and reflect the price list at the time of writing. The current list is on [Endpoint costs](https://renidly.com/docs/endpoints-cost), and the `get_route_costs` tool returns it live.
 

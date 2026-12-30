@@ -33,7 +33,7 @@ export function createServer(client: Renidly): McpServer {
   const tool = (name: string, description: string, shape: z.ZodRawShape, call: (a: never) => Promise<unknown>) =>
     server.registerTool(
       name,
-      { title: titleOf(name), description, inputSchema: shape, annotations },
+      { title: titleOf(name), description, inputSchema: shape, annotations: { title: titleOf(name), ...annotations } },
       (args) => reply(() => call(args as never)),
     );
 

@@ -28,7 +28,7 @@ describe("renidly-mcp", () => {
     expect(tools.find((t) => t.name === "get_credits")?.description).toMatch(/FREE/);
     expect(tools.find((t) => t.name === "get_company")?.title).toBe("Get company");
     for (const t of tools) {
-      expect(t.annotations, t.name).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: true });
+      expect(t.annotations, t.name).toEqual({ title: t.title, readOnlyHint: true, destructiveHint: false, openWorldHint: true });
     }
   });
 

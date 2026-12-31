@@ -158,8 +158,8 @@ export function createServer(client: Renidly): McpServer {
   // ---------- Data API: institutions / skills / job changes ----------
   tool(
     "get_institution",
-    "1 credit. One educational institution by its normalized name (lowercase, hyphenated, as returned by search_institutions).",
-    { normalized_name: z.string().describe("e.g. 'stanford-university'") },
+    "1 credit. One educational institution by its normalized name (lowercase, with spaces, as returned by search_institutions).",
+    { normalized_name: z.string().describe("e.g. 'stanford university'") },
     (a: { normalized_name: string }) => client.data.institutions.retrieve(a.normalized_name),
   );
   tool(
@@ -318,7 +318,7 @@ export function createServer(client: Renidly): McpServer {
   );
   tool(
     "get_domain_prospects",
-    "Billed per email returned (1 credit each; verified_only is cheaper than full). Known work emails for a company domain, paginated.",
+    "Billed per email returned (full: 1 credit each, verified_only: 2 credits each). Known work emails for a company domain, paginated.",
     {
       domain: z.string().describe("Company domain"),
       kind: z.enum(["full", "verified_only"]).describe("full = all known emails; verified_only = deliverable ones"),
@@ -354,7 +354,7 @@ export function createServer(client: Renidly): McpServer {
   );
   tool(
     "live_enrich_people_bulk",
-    "1 credit per id, found or not. Up to 100 full live profiles in ONE call, returned immediately (no polling). " +
+    "2 credits per id, found or not. Up to 100 full live profiles in ONE call, returned immediately (no polling). " +
       "Each profile is large: 100 ids can be hundreds of KB and will be truncated, so send 10-20 ids per call unless the user " +
       "explicitly needs more. Profiles come back in any order; match on entityId. One malformed id rejects the whole batch (free).",
     { entityIds: z.array(z.string()).min(1).max(100).describe("Live entityIds (not prsn_ ids)") },

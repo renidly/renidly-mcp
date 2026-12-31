@@ -347,7 +347,7 @@ For Claude Desktop, open Settings → Developer → Edit Config and paste this i
 | `find_email` | 3 | Work email from first name, last name and company domain. |
 | `find_email_by_profile_url` | 5 | Work email from a public professional profile URL. |
 | `reverse_email` | 5 | The person and company behind a business email address. |
-| `get_domain_prospects` | 1 per email returned | Known work emails for a company domain, all or verified only. |
+| `get_domain_prospects` | 1 per email returned, 2 for verified only | Known work emails for a company domain, all or verified only. |
 
 ### Phones (Phone API)
 
@@ -361,7 +361,7 @@ For Claude Desktop, open Settings → Developer → Edit Config and paste this i
 | Tool | Cost | Description |
 |---|---|---|
 | `live_enrich_person` | 2 | Freshest full profile of one person by entity id or handle. |
-| `live_enrich_people_bulk` | 1 per id | Up to 100 full profiles in a single call, returned immediately. |
+| `live_enrich_people_bulk` | 2 per id | Up to 100 full profiles in a single call, returned immediately. |
 | `live_get_company` | 2 | Freshest full profile of one company by numeric id or slug. |
 | `live_search_people` | 2 per page | Live discovery search for people by keyword and filters. |
 | `live_search_companies` | 2 per page | Live discovery search for companies by keyword and filters. |

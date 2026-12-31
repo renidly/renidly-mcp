@@ -23,7 +23,7 @@ Ask your assistant, in plain language, to:
 - Find who recently joined or left a set of companies.
 - Follow how a company grows, hires and loses people: monthly headcount by department, level or country, attrition, a layoff signal, where its people go and come from, and benchmarks against its industry or country.
 - Find a person's work email from name and domain, or from a profile URL, and verify deliverability.
-- Resolve the person and company behind a business email or a phone number.
+- Resolve the person and company behind a business email, or a phone number (local version only).
 - Get the freshest live snapshot of a person or company when the clean dataset isn't recent enough.
 - Check the credit balance at any time, for free.
 
@@ -353,8 +353,8 @@ For Claude Desktop, open Settings → Developer → Edit Config and paste this i
 
 | Tool | Cost | Description |
 |---|---|---|
-| `find_phone` | 5 | A person's phone numbers from their profile URL or username. |
-| `reverse_phone` | 5 | The people behind a phone number. |
+| `find_phone` | 5 | A person's phone numbers from their profile URL or username. Local version only, not on the hosted server. |
+| `reverse_phone` | 5 | The people behind a phone number. Local version only, not on the hosted server. |
 
 ### Live snapshots (Live API)
 
@@ -377,7 +377,6 @@ To keep agents from spending more than intended:
 - Every tool description states its cost, so the model knows the price before it calls.
 - Every result ends with `[credits: consumed N, remaining M]`, read from the API's response headers.
 - `get_credits` is free and can be called at any time to check the balance.
-- The server's instructions tell the model to prefer the cheaper Data API tools and to keep bulk live calls to small batches.
 - Responses larger than 100,000 characters are truncated with a notice instead of flooding the model's context.
 
 API errors such as insufficient credits, rate limits or validation failures are returned to the model as tool errors with the API's own message, so it can stop or correct instead of retrying blindly.

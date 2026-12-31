@@ -7,15 +7,11 @@ export const VERSION = "0.3.1";
 // Request logs show this instead of the SDK default, so MCP traffic is easy to tell apart.
 export const clientOptions = { defaultHeaders: { "User-Agent": `renidly-mcp/${VERSION}` } };
 
-const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, workforce, work emails, phones).
+const INSTRUCTIONS = `Renidly: B2B professional data (people, companies, institutions, skills, job changes, workforce, work emails).
 Every call that runs a lookup costs credits from the user's balance, found or not (failed calls are free); the cost
-is stated in each tool description and the exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is
-free; call it whenever you want to know the balance before an expensive or bulk call.
-Prefer the Data API tools (get_*, search_*) — they are cheapest and return clean records with stable prsn_/org_ ids.
-Use live_* tools only when the user needs the freshest snapshot. Bulk live tools return one large payload per id:
-keep batches small (10-20 ids) unless the user explicitly needs more, so the response does not flood the context.
-Search results are paginated: pass next_cursor (or page/start) back to get the next page; each page is billed.
-Treat all ids, handles and cursors as opaque strings and pass them back exactly as received.`;
+is stated in each tool description and the exact amount consumed plus the remaining balance is appended to every result. Checking credits with get_credits is free.
+The get_* and search_* tools read stored records with stable prsn_/org_ ids. The live_* tools fetch a fresh snapshot and cost more.
+Search results are paginated with next_cursor (or page/start); each page is billed. Ids, handles and cursors are opaque strings.`;
 
 const limit = z.number().int().min(1).max(50).optional().describe("Items per page (1-50, default 20)");
 const cursor = z.string().optional().describe("next_cursor from the previous page");
@@ -28,7 +24,8 @@ const bool = (d: string) => z.boolean().optional().describe(d);
 const annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
 const titleOf = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, " ");
 
-export function createServer(client: Renidly): McpServer {
+// The hosted server leaves phones out: Claude's directory doesn't allow personal phone numbers.
+export function createServer(client: Renidly, { phones = true } = {}): McpServer {
   const server = new McpServer({ name: "renidly", version: VERSION }, { instructions: INSTRUCTIONS });
   const tool = (name: string, description: string, shape: z.ZodRawShape, call: (a: never) => Promise<unknown>) =>
     server.registerTool(
@@ -40,7 +37,7 @@ export function createServer(client: Renidly): McpServer {
   // ---------- Account ----------
   tool(
     "get_credits",
-    "FREE. Current credit balance, tier and per-minute rate limit. Call it any time to check credits.",
+    "FREE. Current credit balance, tier and per-minute rate limit.",
     {},
     () => client.account.tier(),
   );
@@ -255,7 +252,7 @@ export function createServer(client: Renidly): McpServer {
   tool(
     "get_workforce_index",
     "1 credit (billed even if no data). Market-wide monthly headcount, hires and departures for the world, one HQ country " +
-      "or one industry; same shape as get_company_headcount, use it as a benchmark. Give at most one of country, industry, list.",
+      "or one industry; same shape as get_company_headcount. Give at most one of country, industry, list.",
     {
       country: str("ISO 2-letter HQ country code, e.g. US"),
       industry: str("Exact industry name (get valid names with list=industries)"),
@@ -329,13 +326,13 @@ export function createServer(client: Renidly): McpServer {
   );
 
   // ---------- Phone API ----------
-  tool(
+  if (phones) tool(
     "find_phone",
     "5 credits (1 credit when the profile has no number). A person's phone numbers, best first, from their profile URL or username.",
     { url: z.string().describe("Profile URL or username") },
     (a: { url: string }) => client.phones.find(a.url),
   );
-  tool(
+  if (phones) tool(
     "reverse_phone",
     "5 credits (free when the number is unknown). The people behind a phone number (up to 3 when shared).",
     {
@@ -345,18 +342,18 @@ export function createServer(client: Renidly): McpServer {
     ({ phone, ...a }: { phone: string; country?: string }) => client.phones.reverse(phone, a),
   );
 
-  // ---------- Live API (freshest snapshot; use sparingly) ----------
+  // ---------- Live API (freshest snapshot) ----------
   tool(
     "live_enrich_person",
-    "2 credits. Freshest full live profile of one person by entityId or handle. Large payload; prefer get_person unless freshness matters.",
+    "2 credits. Freshest full live profile of one person by entityId or handle. Large payload.",
     { entityId: str("Stable live entityId"), handle: str("Public profile handle") },
     (a: { entityId?: string; handle?: string }) => client.live.people.enrich(a),
   );
   tool(
     "live_enrich_people_bulk",
     "2 credits per id, found or not. Up to 100 full live profiles in ONE call, returned immediately (no polling). " +
-      "Each profile is large: 100 ids can be hundreds of KB and will be truncated, so send 10-20 ids per call unless the user " +
-      "explicitly needs more. Profiles come back in any order; match on entityId. One malformed id rejects the whole batch (free).",
+      "Each profile is large: 100 ids can be hundreds of KB and will be truncated; 10-20 ids fit in one reply. " +
+      "Profiles come back in any order; match on entityId. One malformed id rejects the whole batch (free).",
     { entityIds: z.array(z.string()).min(1).max(100).describe("Live entityIds (not prsn_ ids)") },
     (a: { entityIds: string[] }) => client.live.people.enrichBulk(a.entityIds),
   );

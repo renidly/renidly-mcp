@@ -12,10 +12,10 @@ function envelope(data: unknown, credits = { consumed: "1", balance: "99" }) {
   });
 }
 
-async function connect(fetch: typeof globalThis.fetch) {
+async function connect(fetch: typeof globalThis.fetch, options = {}) {
   const client = new Client({ name: "test", version: "0" });
   const [a, b] = InMemoryTransport.createLinkedPair();
-  await createServer(new Renidly("rnd-test", { fetch, maxRetries: 0 })).connect(a);
+  await createServer(new Renidly("rnd-test", { fetch, maxRetries: 0 }), options).connect(a);
   await client.connect(b);
   return client;
 }
@@ -30,6 +30,14 @@ describe("renidly-mcp", () => {
     for (const t of tools) {
       expect(t.annotations, t.name).toEqual({ title: t.title, readOnlyHint: true, destructiveHint: false, openWorldHint: true });
     }
+  });
+
+  it("leaves the phone tools out of the hosted server", async () => {
+    const names = async (options?: object) =>
+      (await (await connect(() => Promise.reject(new Error("no network")), options)).listTools()).tools.map((t) => t.name);
+    const all = await names();
+    expect(all).toContain("find_phone");
+    expect(await names({ phones: false })).toEqual(all.filter((n) => !n.endsWith("_phone")));
   });
 
   it("returns record JSON plus credits footer", async () => {

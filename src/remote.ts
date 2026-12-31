@@ -56,7 +56,7 @@ app.post("/mcp", async (req: any, res: any) => {
     return rpcError(res, 401, "Sign in with Renidly, or send your API key as X-renidly-apikey");
   }
 
-  const server = createServer(new Renidly(key, clientOptions));
+  const server = createServer(new Renidly(key, clientOptions), { phones: false });
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on("close", () => {
     transport.close();
